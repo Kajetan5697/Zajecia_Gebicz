@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:id="@+id/panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_margin="16dp"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:background="#121212">
+
+        <TextView
+            android:id="@+id/tvInfo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Przezroczystość panelu: 100%"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp" />
+
+
+        <SeekBar
+            android:id="@+id/seekAlpha"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progress="100" />
+    </LinearLayout>
+</FrameLayout>
+
+
+
+package com.example.myapplication;
+
+import android.graphics.Color;
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.RadioGroup;
+import android.widget.SeekBar;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.ColorUtils;
+
+import com.example.przezroczystosc.R;
+
+public class MainActivity extends AppCompatActivity {
+
+    private static final int BASE_COLOR = Color.parseColor("#CC121212");
+
+    private LinearLayout panel;
+    private TextView tvInfo;
+    private SeekBar seekAlpha;
+
+    private boolean updating = false;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        setContentView(R.layout.activity_main);
+
+        panel = findViewById(R.id.panel);
+        tvInfo = findViewById(R.id.tvInfo);
+        seekAlpha = findViewById(R.id.seekAlpha);
+
+        seekAlpha.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (updating) return;
+                applyAlpha(progress, true, true, false);
+            }
+
+            @Override public void onStartTrackingTouch(SeekBar seekBar) { }
+
+            @Override public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+    }
+
+    private void applyAlpha(int percent, boolean setPanel, boolean setEdit, boolean setSeek) {
+        updating = true;
+
+        try {
+
+            int alpha = Color.alpha(BASE_COLOR) * percent / 100;
+
+            if (setPanel) {
+                panel.setBackgroundColor(ColorUtils.setAlphaComponent(BASE_COLOR, alpha));
+            }
+
+            if (setSeek) {
+                seekAlpha.setProgress(percent);
+            }
+
+            tvInfo.setText(percent + "%");
+
+        } finally {
+            updating = false;
+        }
+    }
+}
