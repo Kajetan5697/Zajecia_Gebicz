@@ -19,10 +19,10 @@
             android:id="@+id/tvInfo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Przezroczystość panelu: 100%"
+            android:text="Przezroczysty tekst"
             android:textColor="#FFFFFF"
-            android:textSize="18sp" />
-
+            android:textSize="18sp"
+            android:background="#FA0" />
 
         <SeekBar
             android:id="@+id/seekAlpha"
@@ -30,35 +30,68 @@
             android:layout_height="wrap_content"
             android:max="100"
             android:progress="100" />
+
+        <TextView
+            android:id="@+id/procent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="100%"
+            android:textColor="#FFF"/>
+
+        <View
+            android:id="@+id/kwadrat"
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            android:background="#FA0"/>
+
+        <Button
+            android:id="@+id/minus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="-10%" />
+
+        <Button
+            android:id="@+id/plus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="+10%" />
+
+        <TextView
+            android:id="@+id/procentK"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="100%"
+            android:textSize="20sp"
+            android:layout_marginTop="10dp" />
     </LinearLayout>
 </FrameLayout>
 
-
-
-package com.example.myapplication;
+package com.example.youraplication;
 
 import android.graphics.Color;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
-import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.RadioGroup;
+import android.view.View;
+import android.widget.Button;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.ColorUtils;
 
-import com.example.przezroczystosc.R;
+import com.example.youraplication.R;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final int BASE_COLOR = Color.parseColor("#CC121212");
+    private static final int BASE_COLOR = Color.WHITE;
 
-    private LinearLayout panel;
-    private TextView tvInfo;
+    private TextView tvInfo, procent, procentK;
     private SeekBar seekAlpha;
+
+    private View kwadrat;
+
+    private Button plus, minus;
+
+    private int alphaPercent = 100;
 
     private boolean updating = false;
 
@@ -68,43 +101,86 @@ public class MainActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_main);
 
-        panel = findViewById(R.id.panel);
         tvInfo = findViewById(R.id.tvInfo);
+        procent = findViewById(R.id.procent);
         seekAlpha = findViewById(R.id.seekAlpha);
+
+        kwadrat = findViewById(R.id.kwadrat);
+        procentK = findViewById(R.id.procentK);
+
+        plus = findViewById(R.id.plus);
+        minus = findViewById(R.id.minus);
+
+        seekAlpha.setMax(100);
+        seekAlpha.setProgress(100);
 
         seekAlpha.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
 
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+
                 if (updating) return;
-                applyAlpha(progress, true, true, false);
+
+                applyTextAlpha(progress);
             }
 
-            @Override public void onStartTrackingTouch(SeekBar seekBar) { }
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
 
-            @Override public void onStopTrackingTouch(SeekBar seekBar) { }
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+            }
         });
-    }
 
-    private void applyAlpha(int percent, boolean setPanel, boolean setEdit, boolean setSeek) {
+        plus.setOnClickListener(v -> {
+
+            alphaPercent += 10;
+
+            if (alphaPercent > 100) {
+                alphaPercent = 100;
+            }
+
+            applyViewAlpha();
+        });
+
+        minus.setOnClickListener(v -> {
+
+            alphaPercent -= 10;
+
+            if (alphaPercent < 0) {
+                alphaPercent = 0;
+            }
+
+            applyViewAlpha();
+        });
+
+        applyTextAlpha(100);
+        applyViewAlpha();
+    }
+    private void applyTextAlpha(int percent) {
+
         updating = true;
 
         try {
+            int alpha = 255 * percent / 100;
+            int color = ColorUtils.setAlphaComponent(
+                    BASE_COLOR, alpha
+            );
 
-            int alpha = Color.alpha(BASE_COLOR) * percent / 100;
-
-            if (setPanel) {
-                panel.setBackgroundColor(ColorUtils.setAlphaComponent(BASE_COLOR, alpha));
-            }
-
-            if (setSeek) {
-                seekAlpha.setProgress(percent);
-            }
-
-            tvInfo.setText(percent + "%");
+            tvInfo.setTextColor(color);
+            seekAlpha.setProgress(percent);
+            procent.setText(percent + "%");
 
         } finally {
             updating = false;
         }
+    }
+    private void applyViewAlpha() {
+
+        float alpha = alphaPercent / 100f;
+
+        kwadrat.setAlpha(alpha);
+        procentK.setText(alphaPercent + "%");
     }
 }
