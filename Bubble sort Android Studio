@@ -1,0 +1,128 @@
+JAVA
+
+package com.example.myapplication;
+
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    private int[] tab = new int[10];
+
+    EditText liczby;
+    Button sort;
+    TextView tablica, tabSort;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        liczby = findViewById(R.id.liczby);
+        sort = findViewById(R.id.sort);
+        tablica = findViewById(R.id.tablica);
+        tabSort = findViewById(R.id.tabSort);
+
+        sort.setOnClickListener(v -> {
+
+            String tekst = liczby.getText().toString().trim();
+
+            String[] liczby = tekst.split("\\s+");
+
+            if (liczby.length != 10) {
+                Toast.makeText(this, "Podaj dokładnie 10 liczb!", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            try {
+                for (int i = 0; i < tab.length; i++) {
+                    tab[i] = Integer.parseInt(liczby[i]);
+                }
+                tablica.setText(
+                        "Przed srotowaniem: " + wypis()
+                );
+                bubbles();
+                tabSort.setText(
+                        "Po sortowaniu: " + wypis()
+                );
+
+            } catch (NumberFormatException e) {
+                Toast.makeText(this, "Wprowadź poprawne liczby całkowite!", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    public void bubbles() {
+        int x;
+
+        for (int i = 0; i < tab.length - 1; i++) {
+            for (int j = 0; j < tab.length - 1 - i; j++) {
+                if (tab[j] < tab[j + 1]) {
+                    x = tab[j];
+                    tab[j] = tab[j + 1];
+                    tab[j + 1] = x;
+                }
+            }
+        }
+    }
+
+    public String wypis() {
+        StringBuilder wynik = new StringBuilder();
+
+        for (int i = 0; i < tab.length; i++) {
+            wynik.append(tab[i]).append(", ");
+        }
+
+        return wynik.toString();
+    }
+}
+
+
+
+
+XML
+
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="20dp">
+
+    <EditText
+        android:id="@+id/liczby"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:hint="podaj 10 liczb ze spacjami"
+        android:inputType="text" />
+
+    <Button
+        android:id="@+id/sort"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Sortuj" />
+
+    <TextView
+        android:id="@+id/tablica"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Przed sortowaniem: "
+        android:textSize="18sp"
+        android:padding="10dp" />
+
+    <TextView
+        android:id="@+id/tabSort"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Po sortowaniu: "
+        android:textSize="18sp"
+        android:padding="10dp" />
+
+</LinearLayout>
